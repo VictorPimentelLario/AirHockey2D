@@ -1,29 +1,29 @@
 using UnityEngine;
-using System.Collections;
 
 public class Gols : MonoBehaviour
 {
-
-    // Verifica colisões da bola nas paredes
-    void OnTriggerEnter2D (Collider2D hitInfo) {
-        if (hitInfo.tag == "Ball")
+    void OnTriggerEnter2D(Collider2D hitInfo)
+    {
+        if (hitInfo.CompareTag("Ball"))
         {
             string wallName = transform.name;
+
+            // Atualiza o placar (SEU CÓDIGO ORIGINAL)
             GameManager.Score(wallName);
-            hitInfo.gameObject.SendMessage("RestartGame", null, SendMessageOptions.RequireReceiver);
+
+            // Define direção da bola
+            BallControl ball = hitInfo.GetComponent<BallControl>();
+
+            if (wallName == "Gol1")
+            {
+                // Gol do lado azul → vermelho marcou → bola vai para VERMELHO
+                ball.RestartGame(true);
+            }
+            else if (wallName == "Gol2")
+            {
+                // Gol do lado vermelho → azul marcou → bola vai para AZUL
+                ball.RestartGame(false);
+            }
         }
     }
-
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-}
+}   

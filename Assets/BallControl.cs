@@ -2,49 +2,59 @@ using UnityEngine;
 
 public class BallControl : MonoBehaviour
 {
+    private Rigidbody2D ball;
+    private bool goToRed;
 
-    private Rigidbody2D ball; 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public float forceX = 20f;
+    public float forceY = 15f;
+
     void Start()
     {
-        ball = GetComponent<Rigidbody2D>(); // Inicializa o objeto bola
-        Invoke("GoBall", 2);    // Chama a função GoBall após 2 segundos
+        ball = GetComponent<Rigidbody2D>();
+        Invoke(nameof(GoBallRandom), 2);
     }
 
-    // Update is called once per frame
-    void Update()
+    // ---------- SAÍDA ALEATÓRIA (início do jogo) ----------
+    void GoBallRandom()
     {
-        
+        float x = Random.Range(0, 2) == 0 ? -forceX : forceX;
+        float y = Random.Range(0, 2) == 0 ? -forceY : forceY;
+
+        ball.AddForce(new Vector2(x, y));
     }
 
-    void GoBall(){                      
-        float rand = Random.Range(0, 2);
-        if(rand < 1){
-            ball.AddForce(new Vector2(20, -15));
-        } else {
-            ball.AddForce(new Vector2(-20, -15));
-        }
+    // ---------- SAÍDA DIRECIONADA (após gol) ----------
+    void GoBallToSide()
+    {
+        float x = Random.Range(0, 2) == 0 ? -forceX : forceX;
+        float y = goToRed ? forceY : -forceY;
+
+        ball.AddForce(new Vector2(x, y));
     }
 
-    void OnCollisionEnter2D (Collision2D coll) {
-        if(coll.collider.CompareTag("Player")){
+    void OnCollisionEnter2D(Collision2D coll)
+    {
+        if (coll.collider.CompareTag("Player"))
+        {
             Vector2 vel;
             vel.x = ball.linearVelocity.x;
-            vel.y = (ball.linearVelocity.y / 2) + (coll.collider.attachedRigidbody.linearVelocity.y / 3);
+            vel.y = (ball.linearVelocity.y / 2) +
+                    (coll.collider.attachedRigidbody.linearVelocity.y / 3);
             ball.linearVelocity = vel;
         }
     }
 
-    void ResetBall(){
+    public void ResetBall()
+    {
         ball.linearVelocity = Vector2.zero;
         transform.position = Vector2.zero;
     }
 
-    // Reinicializa o jogo
-    void RestartGame(){
+    // 🔑 ESTE É O MÉTODO QUE O GOL CHAMA
+    public void RestartGame(bool goToRedSide)
+    {
+        goToRed = goToRedSide;
         ResetBall();
-        Invoke("GoBall", 1);
+        Invoke(nameof(GoBallToSide), 1);
     }
-
-
 }

@@ -23,7 +23,7 @@ public class GameManager : MonoBehaviour
 
     // incrementa a potuação
     public static void Score (string wallID) {
-        if (wallID == "RightWall")
+        if (wallID == "Gol1")
         {
             PlayerScore1++;
         } else
