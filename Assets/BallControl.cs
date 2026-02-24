@@ -1,13 +1,21 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(AudioSource))]
 public class BallControl : MonoBehaviour
 {
     private Rigidbody2D ball;
     private bool goToRed;
     private bool canMove = false;
 
-    public float forceX = 20f;
-    public float forceY = 15f;
+    [Header("Força Inicial")]
+    public float forceX = 8f;
+    public float forceY = 6f;
+
+    [Header("Controle de Velocidade")]
+    public float minSpeed = 6f;
+    public float maxSpeed = 12f;
+    public float minAxisSpeed = 2.5f;
 
     private Vector3 startPosition;
 
@@ -18,17 +26,19 @@ public class BallControl : MonoBehaviour
 
         ResetBall();
         Invoke(nameof(GoBallRandom), 2f); // delay inicial
-        PlaySyntheticHit(); // TESTE DIRETO
     }
 
-    // ================= LANÇAMENTOS =================
+    // ================= LANÇAMENTO =================
 
     void GoBallRandom()
     {
         canMove = true;
 
-        float x = Random.Range(0, 2) == 0 ? -forceX : forceX;
-        float y = Random.Range(0, 2) == 0 ? -forceY : forceY;
+        ball.linearVelocity = Vector2.zero;
+        ball.angularVelocity = 0f;
+
+        float x = Random.value < 0.5f ? -forceX : forceX;
+        float y = Random.Range(-forceY, forceY);
 
         ball.AddForce(new Vector2(x, y), ForceMode2D.Impulse);
     }
@@ -37,7 +47,10 @@ public class BallControl : MonoBehaviour
     {
         canMove = true;
 
-        float x = Random.Range(0, 2) == 0 ? -forceX : forceX;
+        ball.linearVelocity = Vector2.zero;
+        ball.angularVelocity = 0f;
+
+        float x = Random.value < 0.5f ? -forceX : forceX;
         float y = goToRed ? forceY : -forceY;
 
         ball.AddForce(new Vector2(x, y), ForceMode2D.Impulse);
@@ -48,9 +61,6 @@ public class BallControl : MonoBehaviour
     void FixedUpdate()
     {
         if (!canMove) return;
-
-        float minSpeed = 12f;
-        float maxSpeed = 18f;
 
         float speed = ball.linearVelocity.magnitude;
 
@@ -65,7 +75,6 @@ public class BallControl : MonoBehaviour
         if (!canMove) return;
 
         Vector2 v = ball.linearVelocity;
-        float minAxisSpeed = 3f;
 
         if (Mathf.Abs(v.x) < minAxisSpeed)
             v.x = Mathf.Sign(v.x == 0 ? Random.Range(-1f, 1f) : v.x) * minAxisSpeed;
@@ -76,11 +85,10 @@ public class BallControl : MonoBehaviour
         ball.linearVelocity = v;
     }
 
-    // ================= COLISÃO REALISTA =================
+    // ================= COLISÃO =================
 
     void OnCollisionEnter2D(Collision2D coll)
     {
-        Debug.Log("COLIDIU COM: " + coll.collider.name);
         if (!coll.collider.CompareTag("Player")) return;
 
         Vector2 ballPos = transform.position;
@@ -90,6 +98,7 @@ public class BallControl : MonoBehaviour
         float speed = ball.linearVelocity.magnitude;
 
         ball.linearVelocity = direction * speed;
+
         PlaySyntheticHit();
     }
 
@@ -97,7 +106,7 @@ public class BallControl : MonoBehaviour
     {
         if (coll.collider.CompareTag("Player"))
         {
-            ball.AddForce(ball.linearVelocity.normalized * 0.1f, ForceMode2D.Impulse);
+            ball.AddForce(ball.linearVelocity.normalized * 0.05f, ForceMode2D.Impulse);
         }
     }
 
@@ -116,26 +125,26 @@ public class BallControl : MonoBehaviour
     {
         goToRed = goToRedSide;
         ResetBall();
-        Invoke(nameof(GoBallToSide), 1f); // delay após gol
+        Invoke(nameof(GoBallToSide), 2f);
     }
 
     public void RestartFromCenter()
     {
         ResetBall();
-        Invoke(nameof(GoBallRandom), 2f); // delay do botão restart
+        Invoke(nameof(GoBallRandom), 2f);
     }
+
+    // ================= SOM =================
 
     void PlaySyntheticHit()
     {
         AudioSource audio = GetComponent<AudioSource>();
-        if (!audio) return;
 
         int sampleRate = 44100;
-        float duration = 0.08f; // 80 milissegundos
+        float duration = 0.08f;
         int samples = (int)(sampleRate * duration);
 
         float frequency = 1200f;
-
         float[] data = new float[samples];
 
         for (int i = 0; i < samples; i++)
@@ -149,7 +158,6 @@ public class BallControl : MonoBehaviour
 
         audio.pitch = Random.Range(0.95f, 1.05f);
         audio.volume = 0.7f;
-
         audio.PlayOneShot(clip);
     }
 }
