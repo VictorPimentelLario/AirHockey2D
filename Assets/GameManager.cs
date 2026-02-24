@@ -1,59 +1,71 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
+    public static GameManager Instance;
 
-    public static int PlayerScore1 = 0; // Pontuação do player 1
-    public static int PlayerScore2 = 0; // Pontuação do player 2
+    public static int PlayerScore1 = 0;
+    public static int PlayerScore2 = 0;
 
-    public GUISkin layout;              // Fonte do placar
-    GameObject theBall;                 // Referência ao objeto bola
+    public Text scoreText;
+    public Text winText;
+    public Button restartButton;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private BallControl ball;
+
+    void Awake()
+    {
+        Instance = this;
+    }
+
     void Start()
     {
-        theBall = GameObject.FindGameObjectWithTag("Ball"); // Busca a referência da bola
+        ball = GameObject.FindGameObjectWithTag("Ball")
+                         .GetComponent<BallControl>();
+
+        restartButton.onClick.AddListener(RestartGame);
+
+        UpdateScoreUI();
+        winText.gameObject.SetActive(false);
     }
 
-    // Update is called once per frame
-    void Update()
+    public static void Score(string wallID)
     {
-        
-    }
-
-    // incrementa a potuação
-    public static void Score (string wallID) {
         if (wallID == "Gol1")
-        {
             PlayerScore1++;
-        } else
-        {
+        else if (wallID == "Gol2")
             PlayerScore2++;
-        }
+
+        Instance.UpdateScoreUI();
     }
 
-    // Gerência da pontuação e fluxo do jogo
-    void OnGUI () {
-        GUI.skin = layout;
-        GUI.Label(new Rect(Screen.width / 2 - 150 - 12, 20, 100, 100), "" + PlayerScore1);
-        GUI.Label(new Rect(Screen.width / 2 + 150 + 12, 20, 100, 100), "" + PlayerScore2);
+    void UpdateScoreUI()
+    {
+        scoreText.text = PlayerScore1 + " : " + PlayerScore2;
 
-        if (GUI.Button(new Rect(Screen.width / 2 - 60, 35, 120, 53), "RESTART"))
-        {
-            PlayerScore1 = 0;
-            PlayerScore2 = 0;
-            theBall.SendMessage("RestartGame", null, SendMessageOptions.RequireReceiver);
-        }
         if (PlayerScore1 == 10)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 150, 200, 2000, 1000), "PLAYER ONE WINS");
-            theBall.SendMessage("ResetBall", null, SendMessageOptions.RequireReceiver);
-        } else if (PlayerScore2 == 10)
+            winText.text = "PLAYER ONE WINS";
+            winText.gameObject.SetActive(true);
+            ball.ResetBall();
+        }
+        else if (PlayerScore2 == 10)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 150, 200, 2000, 1000), "PLAYER TWO WINS");
-            theBall.SendMessage("ResetBall", null, SendMessageOptions.RequireReceiver);
+            winText.text = "PLAYER TWO WINS";
+            winText.gameObject.SetActive(true);
+            ball.ResetBall();
         }
     }
 
+    void RestartGame()
+    {
+        PlayerScore1 = 0;
+        PlayerScore2 = 0;
 
+        winText.gameObject.SetActive(false);
+        UpdateScoreUI();
+
+        ball.RestartFromCenter();
+    }
 }

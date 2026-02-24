@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 48128768}
   - component: {fileID: 48128767}
   - component: {fileID: 48128766}
+  - component: {fileID: 48128770}
   m_Layer: 0
   m_Name: mallet_red_0
   m_TagString: Untagged
@@ -275,6 +276,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &48128770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 48128765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e53b398be544f5440bc71fb884a72764, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  puck: {fileID: 1997949877}
+  speed: 8
+  minX: -5
+  maxX: 5
+  minY: 0
+  maxY: 8
+  reactionTime: 0.3
 --- !u!1 &229667546
 GameObject:
   m_ObjectHideFlags: 0
@@ -1263,7 +1283,7 @@ GameObject:
   - component: {fileID: 1997949878}
   m_Layer: 0
   m_Name: puck_0
-  m_TagString: Untagged
+  m_TagString: Ball
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1316,7 +1336,7 @@ Rigidbody2D:
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
-  m_Mass: 0.1
+  m_Mass: 0.05
   m_LinearDamping: 0
   m_AngularDamping: 0
   m_GravityScale: 0
@@ -1329,7 +1349,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 0
 --- !u!212 &1997949876
 SpriteRenderer:
@@ -1417,6 +1437,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 223e673e48299d940b049d09619540a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallControl
+  forceX: 20
+  forceY: 15
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
